@@ -11,8 +11,7 @@ export const useLinearData = () => {
         const fetchLinearData = async () => {
             try {
                 setLoading(true);
-                // Replace with your actual API URL
-                const apiUrl = "https://mateyz-github-io.vercel.app";
+                const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:3001';
 
                 const [issuesResponse, projectsResponse] = await Promise.all([
                     fetch(`${apiUrl}/api/linear`),
@@ -20,7 +19,31 @@ export const useLinearData = () => {
                 ]);
 
                 if (!issuesResponse.ok || !projectsResponse.ok) {
-                    throw new Error(`HTTP error! status: ${issuesResponse.status} / ${projectsResponse.status}`);
+                    const issuesErrorBody = await issuesResponse.text();
+                    const projectsErrorBody = await projectsResponse.text();
+
+                    let issuesErrorMessage = `HTTP ${issuesResponse.status}`;
+                    let projectsErrorMessage = `HTTP ${projectsResponse.status}`;
+
+                    try {
+                        const parsedIssuesError = JSON.parse(issuesErrorBody);
+                        if (parsedIssuesError?.error) {
+                            issuesErrorMessage = parsedIssuesError.error;
+                        }
+                    } catch (_error) {
+                        // Non-JSON response body; keep generic HTTP status message.
+                    }
+
+                    try {
+                        const parsedProjectsError = JSON.parse(projectsErrorBody);
+                        if (parsedProjectsError?.error) {
+                            projectsErrorMessage = parsedProjectsError.error;
+                        }
+                    } catch (_error) {
+                        // Non-JSON response body; keep generic HTTP status message.
+                    }
+
+                    throw new Error(`API error: ${issuesErrorMessage} / ${projectsErrorMessage}`);
                 }
 
                 const issuesData: LinearResponse = await issuesResponse.json();

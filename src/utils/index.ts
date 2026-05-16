@@ -1,5 +1,21 @@
 import { RoadmapItem, StateColor } from '../types';
 
+const VERSION_LABEL_KEYWORDS = [
+    'roleplay',
+    'abilities',
+    'expansion',
+    'version',
+    'release',
+    'v1',
+    'v2',
+    'v3'
+];
+
+export const isVersionLabel = (labelName: string): boolean => {
+    const normalizedName = labelName.toLowerCase();
+    return VERSION_LABEL_KEYWORDS.some(keyword => normalizedName.includes(keyword));
+};
+
 export const formatDate = (dateString: string): string => {
     return new Date(dateString).toLocaleDateString('en-US', {
         year: 'numeric',
@@ -42,13 +58,7 @@ export const getAvailableVersions = (issues: RoadmapItem[]): string[] => {
     issues.forEach(issue => {
         if (issue.labels?.nodes) {
             issue.labels.nodes.forEach(label => {
-                // Add common version patterns - you can customize this
-                if (label.name.toLowerCase().includes('version') ||
-                    label.name.toLowerCase().includes('alpha') ||
-                    label.name.toLowerCase().includes('beta') ||
-                    label.name.toLowerCase().includes('v1') ||
-                    label.name.toLowerCase().includes('v2') ||
-                    label.name.toLowerCase().includes('release')) {
+                if (isVersionLabel(label.name)) {
                     if (!versions.has(label.name.toLowerCase())) {
                         versions.add(label.name);
                     }
@@ -57,15 +67,23 @@ export const getAvailableVersions = (issues: RoadmapItem[]): string[] => {
         }
     });
 
-    return Array.from(versions).sort();
+    return Array.from(versions).sort((a, b) => {
+        const normalizedA = a.toLowerCase();
+        const normalizedB = b.toLowerCase();
+
+        if (normalizedA.includes('roleplay') && !normalizedB.includes('roleplay')) return -1;
+        if (!normalizedA.includes('roleplay') && normalizedB.includes('roleplay')) return 1;
+        return a.localeCompare(b);
+    });
 };
 
 export const filterIssuesByVersion = (issueList: RoadmapItem[], versionFilter: string): RoadmapItem[] => {
     if (versionFilter === 'all') return issueList;
+    const normalizedFilter = versionFilter.toLowerCase();
 
     return issueList.filter(issue => {
         if (!issue.labels?.nodes) return false;
-        return issue.labels.nodes.some(label => label.name === versionFilter);
+        return issue.labels.nodes.some(label => label.name.toLowerCase() === normalizedFilter);
     });
 };
 

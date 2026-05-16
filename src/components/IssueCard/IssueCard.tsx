@@ -1,6 +1,7 @@
 import React from 'react';
 import { Card, CardContent, Typography, Box, Chip } from '@mui/material';
 import { RoadmapItem } from '../../types';
+import { isVersionLabel } from '../../utils';
 
 interface IssueCardProps {
     item: RoadmapItem;
@@ -43,14 +44,8 @@ const IssueCard: React.FC<IssueCardProps> = ({ item, onClick }) => {
                     {/* Category labels (Feature, User interface, Modelling, etc.) */}
                     {item.labels?.nodes && item.labels.nodes
                         .filter(label => {
-                            const name = label.name.toLowerCase();
                             // Show category labels - exclude version-related labels
-                            return !(name.includes('version') ||
-                                name.includes('alpha') ||
-                                name.includes('beta') ||
-                                name.includes('v1') ||
-                                name.includes('v2') ||
-                                name.includes('release'));
+                            return !isVersionLabel(label.name);
                         })
                         .map((label) => (
                             <Chip

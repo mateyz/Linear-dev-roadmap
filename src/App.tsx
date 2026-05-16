@@ -45,7 +45,7 @@ function App() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [projectModalOpen, setProjectModalOpen] = useState(false);
-  const [versionFilter, setVersionFilter] = useState<string>('Alpha');
+  const [versionFilter, setVersionFilter] = useState<string>('Abilities');
 
   // Custom hooks
   const { issues, projects, loading, error } = useLinearData();
@@ -156,7 +156,7 @@ function App() {
                 border: '1px solid rgba(244, 67, 54, 0.3)'
               }}
             >
-              Error loading data: {error}. Make sure your backend server is running on localhost:3000.
+              Error loading data: {error}. Make sure your backend server is running and `REACT_APP_API_URL` points to it.
             </Alert>
           )}
 

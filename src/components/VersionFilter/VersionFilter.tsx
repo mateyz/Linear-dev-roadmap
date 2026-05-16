@@ -17,6 +17,13 @@ const VersionFilter: React.FC<VersionFilterProps> = ({
     onVersionClick,
     onProjectModalOpen
 }) => {
+    const getProjectIcon = (projectState?: string) => {
+        const normalizedState = projectState?.toLowerCase();
+        if (normalizedState === 'completed') return '✅';
+        if (normalizedState === 'active' || normalizedState === 'started' || normalizedState === 'in-progress') return '🛠️';
+        return '📋';
+    };
+
     return (
         <Box sx={{ mt: 3, mb: 1 }}>
             <Typography
@@ -24,6 +31,7 @@ const VersionFilter: React.FC<VersionFilterProps> = ({
                 color="text.secondary"
                 sx={{
                     mb: 2,
+                    textAlign: 'center',
                     fontStyle: 'italic',
                     opacity: 0.8,
                     fontSize: '0.85rem'
@@ -101,7 +109,7 @@ const VersionFilter: React.FC<VersionFilterProps> = ({
                                 }}
                             >
                                 <Box sx={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                                    📋
+                                    {getProjectIcon(matchingProject?.state)}
                                     {version}
                                 </Box>
                             </Button>
